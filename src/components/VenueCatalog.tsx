@@ -17,8 +17,8 @@ export default async function VenueCatalog({
       <div className="m-[20px] flex flex-row flex-wrap justify-around gap-6 p-[10px]">
         {venueJsonReady.data.map((venueItem: VenueItem) => (
           <Card
-            key={venueItem.id}
-            vid={venueItem.id}
+            key={venueItem._id}
+            vid={venueItem._id}
             venueName={venueItem.name}
             imgSrc={venueItem.picture}
           />

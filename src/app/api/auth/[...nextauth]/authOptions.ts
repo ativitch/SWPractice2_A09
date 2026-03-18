@@ -7,7 +7,7 @@ export const authOptions: AuthOptions = {
     CredentialsProvider({
       name: "Credentials",
       credentials: {
-        email: { label: "Email", type: "email", placeholder: "email" },
+        email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
       async authorize(credentials) {
@@ -19,6 +19,7 @@ export const authOptions: AuthOptions = {
           if (!res || !res.token) return null;
 
           return {
+            id: res._id,      // ต้องมีตัวนี้
             _id: res._id,
             name: res.name,
             email: res.email,
@@ -34,10 +35,22 @@ export const authOptions: AuthOptions = {
   session: { strategy: "jwt" },
   callbacks: {
     async jwt({ token, user }) {
-      return { ...token, ...user };
+      if (user) {
+        token.id = user.id;
+        token._id = (user as any)._id;
+        token.role = (user as any).role;
+        token.token = (user as any).token;
+      }
+      return token;
     },
     async session({ session, token }) {
-      session.user = token as any;
+      if (session.user) {
+        session.user._id = token._id as string;
+        session.user.name = token.name as string;
+        session.user.email = token.email as string;
+        session.user.role = token.role as string;
+        session.user.token = token.token as string;
+      }
       return session;
     },
   },
